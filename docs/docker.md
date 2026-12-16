@@ -1,15 +1,40 @@
 # Running Tempo with Docker
 
-Use Docker Desktop or Docker Engine with the Compose plugin and Linux containers. Run the commands from the directory containing [compose.yaml](../compose.yaml). The backup examples use a POSIX shell such as Bash or Zsh.
+Use Docker Desktop or Docker Engine with the Compose plugin and Linux containers. Run Compose commands from the same installation directory each time. The backup examples use a POSIX shell such as Bash or Zsh.
 
 ## First start
+
+### Pull the published image
+
+Download [compose.ghcr.yaml](https://raw.githubusercontent.com/yang05051/tempo/main/compose.ghcr.yaml) as `compose.yaml` in an empty directory, or use these commands in a POSIX shell.
+
+```sh
+mkdir tempo && cd tempo &&
+  curl -fSL https://raw.githubusercontent.com/yang05051/tempo/main/compose.ghcr.yaml -o compose.yaml &&
+  docker compose up -d --wait
+```
+
+Docker selects Linux AMD64 or ARM64 automatically. The default image is `ghcr.io/yang05051/tempo:latest`. Set `TEMPO_TAG` in a local `.env` to choose a different channel.
+
+| Tag | What you get |
+| --- | --- |
+| `latest` | Newest stable release |
+| `1.0` | Newest patch release in the 1.0 series |
+| `1.0.0` | A specific release |
+| `edge` | Tested builds of main, including automatic media dependency updates |
+
+### Build from source
+
+From the repository root, [compose.yaml](../compose.yaml) inherits the same settings and builds `tempo:local`. It ignores `TEMPO_TAG`.
 
 ```sh
 docker compose up -d --build --wait
 docker compose ps
 ```
 
-When the service is healthy, open [Tempo](http://127.0.0.1:3000/). Compose builds `tempo:local` from this checkout. The first build needs internet access. Searches, metadata lookups and conversions also need access to their providers.
+### Open Tempo
+
+When the service is healthy, open [Tempo](http://127.0.0.1:3000/). Searches, metadata lookups and conversions also need access to their providers.
 
 Tempo has no login. Compose binds the host port to `127.0.0.1`. Keep this setting for local use. The server listens on all interfaces **inside** the container so Docker can forward requests to it.
 
@@ -29,18 +54,37 @@ The defaults work without a configuration file. To customize them, copy [`.env.e
 
 ## Update Tempo
 
-Let active jobs finish, [back up the data](#back-up-and-restore), and update your checkout to the desired revision. Rebuild and replace the container from the same project directory.
+Let active jobs finish and [back up the data](#back-up-and-restore). For a published image, change `TEMPO_TAG` if needed, then pull and start the updated image.
+
+```sh
+docker compose pull
+docker compose up -d --wait
+```
+
+To switch an existing source install to GHCR, use `docker compose -f compose.ghcr.yaml up -d --pull always --wait` in the checkout. Keep using `-f compose.ghcr.yaml` for subsequent commands. Keep the project name unchanged to reuse the data volume.
+
+For a source build, update the checkout to the desired revision and rebuild.
 
 ```sh
 docker compose build --pull
 docker compose up -d --wait
 ```
 
+## Release process
+
+[Publish Docker image](../.github/workflows/publish.yml) stages each architecture by digest on a native Linux runner, pulls the image back and runs the offline suite. Once both pass, it combines the tested digests into one index and verifies each tag. Only this workflow has package write access. The repository token authenticates to GHCR.
+
+Push a new stable Git tag such as `v1.0.0` on the intended commit to publish `1.0.0`. The newest version for its series also updates `1.0`, and the highest stable version updates `latest`. Use a new patch version for a fix. For the first release, set the [package visibility](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) to public for anonymous pulls.
+
+Pushes to `main` update `edge`. To retry an edge build, run the publishing workflow on `main` from GitHub Actions. To retry a failed release, rerun its original tag workflow.
+
+### Media updates
+
 Docker reads the pinned versions from separate requirements files so [Dependabot](../.github/dependabot.yml) can check [yt-dlp](../requirements/yt-dlp/requirements.txt) every day and [imageio-ffmpeg](../requirements/imageio-ffmpeg/requirements.txt) on Mondays. The imageio-ffmpeg package supplies the FFmpeg executable.
 
-For pull requests to `main`, [GitHub Actions](../.github/workflows/docker.yml) builds the image on AMD64 and ARM64. On each platform it starts a container with external networking disabled, mounts the tests read-only, checks the media tools and runs the offline suite as the non-root runtime user. Once both platforms pass, the workflow automatically squash-merges a Dependabot PR that changes only one of these version pins. Repository rules still apply. To switch to manual review, remove the `merge` job.
+For pull requests to `main`, [GitHub Actions](../.github/workflows/docker.yml) builds the image on AMD64 and ARM64. On each platform it starts a container with external networking disabled, copies in the tests, checks the media tools and runs the offline suite as the non-root runtime user. Once both platforms pass, the workflow automatically squash-merges a Dependabot PR that changes only one of these version pins. Repository rules still apply. To switch to manual review, remove the `merge` job.
 
-After an update merges, pull the changes and rebuild as shown above. Running containers keep their installed versions until replaced. The offline tests do not exercise live providers, so try a track you have permission to use and check the preview, download and tags.
+The merge job explicitly starts an `edge` build because [GitHub suppresses push workflows for token-based merges](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). Stable users receive the new media tools at the next release. Running containers keep their installed versions until replaced. The offline tests do not exercise live providers, so try a track you have permission to use and check the preview, download and tags.
 
 ## Back up and restore
 
@@ -67,7 +111,7 @@ Stop the native server. To create the same archive from the default native data 
 
 ### Restore into a fresh volume
 
-Use a trusted archive and a new Compose project name. Build the image first with `docker compose build` if it isn't available locally. Stop the current service to free the port. The import checks for an empty destination before extracting.
+Use a trusted archive and a new Compose project name. If the image is missing, run `docker compose pull` for GHCR or `docker compose build` for a source install. Stop the current service to free the port. The import checks for an empty destination before extracting.
 
 ```sh
 docker compose stop
@@ -88,6 +132,7 @@ Compose builds for the Docker host by default. To build for a specific architect
 docker buildx build --platform linux/arm64 --load -t tempo:arm64 .
 docker buildx build --platform linux/amd64 --load -t tempo:amd64 .
 docker image ls tempo
+./scripts/test-image.sh tempo:arm64  # or tempo:amd64
 ```
 
 Local builds skip the automated checks, even with `--no-cache`. The final image includes the compiled UI, Node server, Python, yt-dlp and the FFmpeg executable from imageio-ffmpeg. It omits npm, the frontend build tools, tests and local data. The separate `ffprobe` utility is also absent.

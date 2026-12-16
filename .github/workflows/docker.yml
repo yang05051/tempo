@@ -26,15 +26,7 @@ jobs:
       - name: Build the runtime image
         run: docker build --platform linux/${{ matrix.arch }} -t tempo:ci .
       - name: Check media tools and run offline tests
-        run: |
-          docker run --rm --network none \
-            --mount "type=bind,source=$GITHUB_WORKSPACE/test,target=/app/test,readonly" \
-            tempo:ci sh -ec '
-              python -c "import yt_dlp_ejs"
-              yt-dlp --version
-              ffmpeg -hide_banner -encoders | grep -w libmp3lame
-              exec node --test test/*.test.js
-            '
+        run: ./scripts/test-image.sh tempo:ci
 
   merge:
     name: Merge Dependabot media update
@@ -47,6 +39,7 @@ jobs:
       !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     permissions:
+      actions: write
       contents: write
       pull-requests: read
     steps:
@@ -69,3 +62,5 @@ jobs:
             )'
           gh api --method PUT "$endpoint/merge" -f sha="$HEAD_SHA" -f merge_method=squash |
             jq -e '.merged'
+          # A merge made with GITHUB_TOKEN does not trigger the push workflow.
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main

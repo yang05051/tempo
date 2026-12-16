@@ -4,13 +4,15 @@ Tempo turns a music search into a tagged MP3 through a guided chat. It uses Reac
 
 ## Run with Docker
 
-Start Docker Desktop or Docker Engine with Compose. From the repository root, build and start Tempo with one command.
+Start Docker Desktop or Docker Engine with Compose. Download [compose.ghcr.yaml](https://raw.githubusercontent.com/yang05051/tempo/main/compose.ghcr.yaml) as `compose.yaml` in a new directory. From that directory, run the following command.
 
 ```sh
-docker compose up -d --build --wait
+docker compose up -d --wait
 ```
 
-Open [Tempo](http://127.0.0.1:3000/). The first build downloads dependencies. The image includes Node.js, Python, yt-dlp and FFmpeg. It builds for Linux ARM64 (including Apple Silicon) and AMD64 (Intel and AMD x64).
+Open [Tempo](http://127.0.0.1:3000/). Docker pulls [`ghcr.io/yang05051/tempo:latest`](https://github.com/yang05051/tempo/pkgs/container/tempo) for Linux ARM64 (including Apple Silicon) or AMD64 (Intel and AMD x64). The image includes Node.js, Python, yt-dlp and FFmpeg.
+
+To build from a source checkout, run `docker compose up -d --build --wait` in the repository root. Its [compose.yaml](compose.yaml) builds `tempo:local`.
 
 Compose publishes the app only on this computer. To use another port, copy [`.env.example`](.env.example) to `.env`, set `TEMPO_PORT=3100`, and run `docker compose up -d --wait`. Open [port 3100](http://127.0.0.1:3100/) instead.
 

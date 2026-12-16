@@ -1,0 +1,19 @@
+services:
+  tempo:
+    image: ghcr.io/yang05051/tempo:${TEMPO_TAG:-latest}
+    init: true
+    restart: unless-stopped
+    environment:
+      - ITUNES_FALLBACK_COUNTRIES
+      - LASTFM_API_KEY
+      - SOUNDCHARTS_CLIENT_ID
+      - SOUNDCHARTS_CLIENT_SECRET
+      - SOUNDCHARTS_TEAM_ID
+      - BRAVE_SEARCH_API_KEY
+    ports:
+      - "127.0.0.1:${TEMPO_PORT:-3000}:3000"
+    volumes:
+      - tempo-data:/data
+
+volumes:
+  tempo-data:
