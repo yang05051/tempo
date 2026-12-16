@@ -104,3 +104,7 @@ This is a single-process local server. It has no account login. Keep it on loopb
 Run `npm test` after setup. Tests use offline fixtures, loopback HTTP requests, and a synthetic audio sample. The FFmpeg integration test skips if FFmpeg is absent.
 
 The live test used [“Carefree” by Kevin MacLeod](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400037), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No test music is distributed with the app.
+
+## License
+
+Tempo is licensed under the [MIT License](LICENSE). Third-party dependencies and media retain their own licenses.
