@@ -3,7 +3,7 @@ import { textKey } from '../shared/songText.js';
 import { parseIdentifier } from '../shared/metadata.js';
 
 const endpoint = 'https://musicbrainz.org/ws/2/recording/';
-const userAgent = 'Tempo/1.0.0 (https://github.com/yang05051/youtube-music-downloader)';
+const userAgent = 'Tempo/1.0.0 (https://github.com/yang05051/tempo)';
 const mbid = id => typeof id === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id);
 let nextRequest = 0;
 
