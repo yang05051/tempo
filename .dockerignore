@@ -2,6 +2,7 @@
 **
 !package.json
 !package-lock.json
+!requirements/*/requirements.txt
 !index.html
 !vite.config.js
 !public/
@@ -12,8 +13,6 @@
 !shared/**
 !server/
 !server/**
-!test/
-!test/**
 !LICENSE
 **/.env*
 **/.DS_Store

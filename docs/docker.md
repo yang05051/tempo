@@ -36,7 +36,11 @@ docker compose build --pull
 docker compose up -d --wait
 ```
 
-The [Dockerfile](../Dockerfile) pins yt-dlp and imageio-ffmpeg. To update either tool independently, change its version there and rebuild. Pulling a newer base image alone leaves these pins unchanged. After a media update, try a track you have permission to use and check the preview, download and tags.
+Docker reads the pinned versions from separate requirements files so [Dependabot](../.github/dependabot.yml) can check [yt-dlp](../requirements/yt-dlp/requirements.txt) every day and [imageio-ffmpeg](../requirements/imageio-ffmpeg/requirements.txt) on Mondays. The imageio-ffmpeg package supplies the FFmpeg executable.
+
+For pull requests to `main`, [GitHub Actions](../.github/workflows/docker.yml) builds the image on AMD64 and ARM64. On each platform it starts a container with external networking disabled, mounts the tests read-only, checks the media tools and runs the offline suite as the non-root runtime user. Once both platforms pass, the workflow automatically squash-merges a Dependabot PR that changes only one of these version pins. Repository rules still apply. To switch to manual review, remove the `merge` job.
+
+After an update merges, pull the changes and rebuild as shown above. Running containers keep their installed versions until replaced. The offline tests do not exercise live providers, so try a track you have permission to use and check the preview, download and tags.
 
 ## Back up and restore
 
@@ -78,7 +82,7 @@ Open Tempo using the same browser profile and hostname as before. The browser co
 
 ## Verify a build
 
-Compose builds for the Docker host by default. To test a specific architecture, use a builder with native or emulated support for that platform. Each command builds a separate local tag.
+Compose builds for the Docker host by default. To build for a specific architecture, use a builder with native or emulated support for that platform. Each command builds a separate local tag.
 
 ```sh
 docker buildx build --platform linux/arm64 --load -t tempo:arm64 .
@@ -86,7 +90,7 @@ docker buildx build --platform linux/amd64 --load -t tempo:amd64 .
 docker image ls tempo
 ```
 
-The build runs the offline tests as the non-root runtime user. Docker can reuse a successful test layer when its inputs are unchanged. Add `--no-cache` to rerun every step. The final image includes the compiled UI, Node server, Python, yt-dlp and the FFmpeg executable from imageio-ffmpeg. It omits npm, the frontend build tools, tests and local data. The separate `ffprobe` utility is also absent.
+Local builds skip the automated checks, even with `--no-cache`. The final image includes the compiled UI, Node server, Python, yt-dlp and the FFmpeg executable from imageio-ffmpeg. It omits npm, the frontend build tools, tests and local data. The separate `ffprobe` utility is also absent.
 
 ## Troubleshooting
 

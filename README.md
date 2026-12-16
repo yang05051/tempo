@@ -10,7 +10,7 @@ Start Docker Desktop or Docker Engine with Compose. From the repository root, bu
 docker compose up -d --build --wait
 ```
 
-Open [Tempo](http://127.0.0.1:3000/). The first build downloads dependencies and runs the offline tests. The image includes Node.js, Python, yt-dlp and FFmpeg. It builds for Linux ARM64 (including Apple Silicon) and AMD64 (Intel and AMD x64).
+Open [Tempo](http://127.0.0.1:3000/). The first build downloads dependencies. The image includes Node.js, Python, yt-dlp and FFmpeg. It builds for Linux ARM64 (including Apple Silicon) and AMD64 (Intel and AMD x64).
 
 Compose publishes the app only on this computer. To use another port, copy [`.env.example`](.env.example) to `.env`, set `TEMPO_PORT=3100`, and run `docker compose up -d --wait`. Open [port 3100](http://127.0.0.1:3100/) instead.
 
@@ -116,7 +116,7 @@ This is a single-process local server. It has no account login. Keep it on loopb
 
 ## Verify
 
-For Docker, check `docker compose ps` for a healthy service. The image build runs the server tests with external networking disabled. For native installs, run `npm test` after setup. Tests use offline fixtures, loopback HTTP requests, and a synthetic audio sample. The FFmpeg integration test skips if FFmpeg is absent.
+For Docker, check `docker compose ps` for a healthy service. Local builds skip the tests. [GitHub Actions](.github/workflows/docker.yml) runs them in the built image with external networking disabled. For native installs, run `npm test` after setup. Tests use offline fixtures, loopback HTTP requests, and a synthetic audio sample. The FFmpeg integration test skips if FFmpeg is absent.
 
 The live test used [“Carefree” by Kevin MacLeod](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400037), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No test music is distributed with the app.
 
