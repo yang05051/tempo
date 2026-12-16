@@ -208,8 +208,9 @@ function CoverPicker({ chat, index, artwork, upload, change, setReading, edited 
       </ButtonBase>}
       <ButtonBase className="cover-choice" aria-pressed={!artwork && !upload}
         onClick={() => change('artwork', { value: '' })}><Cover/><span>No cover</span></ButtonBase>
+      {index < 0 && covers(others)}
     </div>
-    {others.length > 0 && <details><summary>{index < 0 ? 'Catalog covers' : 'Covers from other matches'}</summary>
+    {index >= 0 && others.length > 0 && <details><summary>Covers from other matches</summary>
       <div className="cover-options">{covers(others)}</div></details>}
     {error && <small role="alert">{error}</small>}
   </div>;

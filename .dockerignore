@@ -1,0 +1,19 @@
+# Only send build inputs to Docker. Keep chats, credentials and host tools local.
+**
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!public/
+!public/**
+!src/
+!src/**
+!shared/
+!shared/**
+!server/
+!server/**
+!test/
+!test/**
+!LICENSE
+**/.env*
+**/.DS_Store

@@ -2,11 +2,23 @@
 
 Tempo turns a music search into a tagged MP3 through a guided chat. It uses React and Material UI in the browser and a Node.js server with SQLite, yt-dlp, and FFmpeg. The built-in catalogs work without API keys. Soundcharts, Last.fm and Brave Search are optional. Use it for music and artwork you have permission to download and use.
 
-## Run locally
+## Run with Docker
 
-On this Mac, the project has already been built. Open [Tempo](http://127.0.0.1:3000) while the server is running. To start it again, double-click **Start Tempo.command** in Finder. Leave the Terminal window open and press Control-C to stop the server.
+Start Docker Desktop or Docker Engine with Compose. From the repository root, build and start Tempo with one command.
 
-For a fresh checkout, use Node.js 22.14+ with npm (Node 24 recommended). The media installer uses Python 3.11+ with venv on macOS, Linux, or WSL.
+```sh
+docker compose up -d --build --wait
+```
+
+Open [Tempo](http://127.0.0.1:3000/). The first build downloads dependencies and runs the offline tests. The image includes Node.js, Python, yt-dlp and FFmpeg. It builds for Linux ARM64 (including Apple Silicon) and AMD64 (Intel and AMD x64).
+
+Compose publishes the app only on this computer. To use another port, copy [`.env.example`](.env.example) to `.env`, set `TEMPO_PORT=3100`, and run `docker compose up -d --wait`. Open [port 3100](http://127.0.0.1:3100/) instead.
+
+Run `docker compose stop` to stop Tempo and `docker compose up -d --wait` to start it again. A named volume keeps chats and audio across container replacements. See the [Docker guide](docs/docker.md) for updates, backups, migration and troubleshooting.
+
+## Run without Docker
+
+Use Node.js 22.14+ with npm (Node 24 recommended). The media installer uses Python 3.11+ with venv on macOS, Linux, or WSL.
 
 ```sh
 npm ci
@@ -16,6 +28,8 @@ npm start
 ```
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). After editing the frontend, run `npm run build` and refresh. Restart Node after server changes.
+
+On macOS, after setup you can also double-click **Start Tempo.command** in Finder. Leave the Terminal window open and press Control-C to stop the server.
 
 The installer creates a project-local Python environment in `.tools/`. Run `npm run setup:media` again to update yt-dlp and FFmpeg. To select an interpreter, use `PYTHON=/path/to/python3 npm run setup:media`. You can skip setup if you provide a current yt-dlp with its JavaScript support package and FFmpeg with libmp3lame on your PATH. The app supplies its Node executable to yt-dlp.
 
@@ -75,18 +89,19 @@ Returning to the first three steps cancels later work and removes all generated 
 
 ## Storage and limits
 
-- Each chat handles one track. Chats are saved in `.data/tempo.sqlite` and associated with a random HTTP-only cookie. Use the same browser profile and hostname to return to them. Clearing site data loses access.
+- Each chat handles one track. Tempo saves chats in `tempo.sqlite` under the data directory and associates them with a random HTTP-only cookie. Use the same browser profile and hostname to return to them. Clearing site data loses access.
 - Finished audio is available for 24 hours. Untagged audio expires 24 hours after conversion starts. Chats expire after 14 days without changes. Deleting a chat stops its running work and removes its files. Cleanup runs at startup and once a minute.
 - Each search offers up to eight non-live YouTube results with known durations of up to 30 minutes. The download limit is 100 MiB. Tempo allows three simultaneous conversions, 30 active or stored audio jobs, 50 chats per browser, and 500 chats overall.
-- Availability depends on the source and the catalogs. If a video fails, select another result. Re-run the media installer when YouTube changes affect extraction. If a catalog is down or a release is missing, use the manual option.
+- Availability depends on the source and the catalogs. If a video fails, select another result. When YouTube changes affect extraction, [update the Docker image](docs/docker.md#update-tempo) or rerun `npm run setup:media` for a native install. If a catalog is down or a release is missing, use the manual option.
 
 ## Configuration
 
 | Environment variable | Default |
 | --- | --- |
-| `HOST` | `127.0.0.1` |
-| `PORT` | `3000` |
-| `DATA_DIR` | `.data` at the project root |
+| `TEMPO_PORT` | `3000` on the host (Compose only) |
+| `HOST` | `127.0.0.1` for native installs, `0.0.0.0` inside Docker |
+| `PORT` | `3000` for the Node server |
+| `DATA_DIR` | `.data` at the project root for native installs, `/data` in Docker |
 | `ITUNES_FALLBACK_COUNTRIES` | `HK,JP,GB` (up to three additional two-letter country codes, in order, or empty to disable) |
 | `LASTFM_API_KEY` | Unset. Enables [Last.fm track information](https://www.last.fm/api/show/track.getInfo) for title and artist searches. |
 | `SOUNDCHARTS_CLIENT_ID`, `SOUNDCHARTS_CLIENT_SECRET` | Unset. Enable [Soundcharts song search](https://developers.soundcharts.com/api/reference/search/search-song-by-name) and [recording details](https://developers.soundcharts.com/api/reference/song/get-song-metadata) for accounts with access to these endpoints. |
@@ -95,13 +110,13 @@ Returning to the first three steps cancels later work and removes all generated 
 | `YT_DLP_PATH` | `.tools/bin/yt-dlp`, then PATH |
 | `FFMPEG_PATH` | `.tools/bin/ffmpeg`, then PATH |
 
-Set optional credentials in the server process environment before starting Tempo. The app does not load a .env file automatically. Each enabled provider receives lookup terms, and requests may use your plan quota. Access tokens stay in server memory. Keep credentials out of the frontend.
+Compose reads `.env` and passes the provider settings listed in [compose.yaml](compose.yaml) to the container. For native installs, set environment variables before starting Node. The server itself does not load `.env`. Each enabled provider receives lookup terms, and requests may use your plan quota. Access tokens stay in server memory. Keep credentials out of the frontend.
 
 This is a single-process local server. It has no account login. Keep it on loopback unless you add access controls and TLS. The server sends search terms to YouTube, song details to Deezer, iTunes and MusicBrainz, direct identifiers to Deezer, and release IDs to the Cover Art Archive. iTunes supplies text only. Uploaded covers are stored separately in the local SQLite database, scoped to the chat and removed on replacement, a new lookup, audio expiration or deletion. Browsers load thumbnails from YouTube, Deezer and the Cover Art Archive, including its Internet Archive mirrors. The [welcome illustration](docs/illustration.md) and font are local.
 
 ## Verify
 
-Run `npm test` after setup. Tests use offline fixtures, loopback HTTP requests, and a synthetic audio sample. The FFmpeg integration test skips if FFmpeg is absent.
+For Docker, check `docker compose ps` for a healthy service. The image build runs the server tests with external networking disabled. For native installs, run `npm test` after setup. Tests use offline fixtures, loopback HTTP requests, and a synthetic audio sample. The FFmpeg integration test skips if FFmpeg is absent.
 
 The live test used [“Carefree” by Kevin MacLeod](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400037), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No test music is distributed with the app.
 
