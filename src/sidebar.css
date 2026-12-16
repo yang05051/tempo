@@ -1,0 +1,39 @@
+.recents h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.recents .chat-row {
+  display: flex;
+  align-items: center;
+  margin: 2px 0;
+  border-radius: 12px;
+}
+.recents .chat-row:hover,
+.recents .chat-row:focus-within {
+  background: var(--hover);
+}
+.recents .chat-row.current { background: var(--tint); }
+.recents .chat-row .chat-link {
+  flex: 1;
+  min-width: 0;
+  padding-right: 4px;
+  margin: 0;
+  background: transparent;
+}
+.recents .chat-row .chat-options {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.recents .current .chat-link,
+.recents .current .chat-link svg,
+.recents .current .chat-options,
+.recents .chat-options:hover { color: var(--accent); }
+.recents .chat-row button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.delete-warning { overflow-wrap: anywhere; }
+@media (pointer: coarse), (max-width: 840px) {
+  .recents .chat-row .chat-options { width: 44px; height: 44px; margin: 0; }
+}
