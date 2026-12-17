@@ -1,6 +1,6 @@
 # <img src="public/tempo.svg" width="40" height="40" align="absmiddle" alt=""> Tempo
 
-Tempo is a local web app that guides you from a YouTube search to an MP3 with ID3 tags and cover art.
+Tempo is a web app that guides you from a YouTube search to an MP3 with ID3 tags and cover art.
 
 <p align="center">
   <a href="https://try.tempo.danielee.dev"><img src="docs/buttons/try-live-demo.svg" alt="Try Live Demo" width="246"></a>
