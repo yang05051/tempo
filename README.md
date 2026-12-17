@@ -1,22 +1,124 @@
-# Tempo
+# <img src="public/tempo.svg" width="40" height="40" align="absmiddle" alt=""> Tempo
 
-Tempo turns a music search into a tagged MP3 through a guided chat. It uses React and Material UI in the browser and a Node.js server with SQLite, yt-dlp, and FFmpeg. The built-in catalogs work without API keys. Soundcharts, Last.fm and Brave Search are optional. Use it for music and artwork you have permission to download and use.
+Tempo is a local web app that guides you from a YouTube search to an MP3 with ID3 tags and cover art. The built-in catalogs work without API keys. Soundcharts, Last.fm and Brave Search are optional. Use Tempo for music and artwork you have permission to download and use.
+
+[Run with Docker](#run-with-docker) · [Run without Docker](#run-without-docker) · [Use the chat](#use-the-chat) · [Configuration](#configuration)
+
+## Features
+
+### Light and dark mode
+
+Switch themes from the chat header or **Settings**. Tempo remembers your choice in this browser.
+
+<p align="center">
+  <img src="docs/screenshots/new-chat.png" width="380" alt="New chat in light mode with a song search field and three example tracks">
+  <img src="docs/screenshots/new-chat-dark.png" width="380" alt="The same new chat in dark mode with the sun button in the header">
+</p>
+
+### Search and convert
+
+Search by song title, optionally add an artist, and open any result on YouTube to check the recording. Choose an MP3 bitrate from 96 to 320 kbps.
+
+<p align="center">
+  <img src="docs/screenshots/search-results.png" width="380" alt="Two YouTube results for Midnight City by M83 with thumbnails, durations and links">
+  <img src="docs/screenshots/bitrate.png" width="380" alt="Seven MP3 bitrate choices with 320 kbps selected">
+</p>
+
+### Compare release matches
+
+Tempo ranks releases from Deezer, MusicBrainz and iTunes. Compare the album, deluxe edition and single, then open a match to see which catalog supplied each tag.
+
+<p align="center">
+  <img src="docs/screenshots/release-matches.png" width="387" alt="Three editions of Midnight City ranked by score, with the album version recommended">
+  <img src="docs/screenshots/release-details.png" width="373" alt="Release details with an 89 out of 100 score, tag sources and the Use this match button">
+</p>
+
+<details>
+<summary>See how Tempo scored the recommended release</summary>
+
+<p align="center">
+  <img src="docs/screenshots/match-score.png" width="552" alt="Score breakdown for the recording, album, date and track position, cover art and other tags">
+</p>
+
+The score helps compare releases. See [How scoring works](#how-scoring-works) for the weights and ranking rules.
+
+</details>
+
+### Customize tags or enter them manually
+
+Choose **Customize metadata** to pick a source for each field. In this example the artist comes from MusicBrainz, the album from Deezer and the genre from iTunes. Choose **Enter manually** to type your own tags, even when no catalog finds a match.
+
+<p align="center">
+  <img src="docs/screenshots/custom-tags.png" width="380" alt="Metadata editor with different catalogs selected for individual tags and a Sources differ notice for genre">
+  <img src="docs/screenshots/manual-tags.png" width="380" alt="Manual tags form with a custom album, release year and genre">
+</p>
+
+### Choose cover art
+
+Use catalog artwork, select the video thumbnail, upload your own JPEG or PNG, or save the MP3 without a cover.
+
+<p align="center">
+  <img src="docs/screenshots/cover-art.png" width="592" alt="Uploaded artwork selected alongside a Deezer cover, the video thumbnail and No cover">
+</p>
+
+### Preview and download
+
+Listen to the tagged MP3 in the chat and check its file size and bitrate. **Downloads** keeps each finished track available for 24 hours.
+
+<p align="center">
+  <img src="docs/screenshots/preview.png" width="435" alt="Finished MP3 with cover art, audio player, file size, bitrate and Download MP3 button">
+  <img src="docs/screenshots/downloads.png" width="325" alt="Downloads list with three tracks and individual download buttons">
+</p>
+
+### Set catalog priorities
+
+In **Settings → Metadata sources**, drag providers or use the arrows to rank tag sources and cover art sources independently.
+
+<details>
+<summary>View metadata source settings</summary>
+
+<p align="center">
+  <img src="docs/screenshots/sources.png" width="436" alt="Separate provider lists for song and release tags and cover art, with weights and reorder buttons">
+</p>
+
+</details>
+
+### Revisit earlier choices
+
+Search your chats, pin a favorite, or use **Revert...** to return to an earlier step. You can change song details or pick another release without converting the audio again. [See what each step keeps](#manage-a-conversation).
+
+<details>
+<summary>View pinned chats and the Revert menu</summary>
+
+<p align="center">
+  <img src="docs/screenshots/chat-history.png" width="303" alt="Pinned and recent chats with the Pin chat and Delete chat actions open">
+  <img src="docs/screenshots/revert.png" width="300" alt="Revert menu with five steps from song search through release selection">
+</p>
+
+</details>
+
+*Screenshots use sample search results, catalog entries and downloads to illustrate the workflow.*
 
 ## Run with Docker
 
-Start Docker Desktop or Docker Engine with Compose. Download [compose.ghcr.yaml](https://raw.githubusercontent.com/yang05051/tempo/main/compose.ghcr.yaml) as `compose.yaml` in a new directory. From that directory, run the following command.
+Start Docker Desktop or Docker Engine with Compose. Create a new `tempo` directory and download [compose.ghcr.yaml](https://raw.githubusercontent.com/yang05051/tempo/main/compose.ghcr.yaml) as `compose.yaml` inside it.
 
 ```sh
-docker compose up -d --wait
+mkdir tempo &&
+  curl -fSL https://raw.githubusercontent.com/yang05051/tempo/main/compose.ghcr.yaml -o tempo/compose.yaml
 ```
 
-Open [Tempo](http://127.0.0.1:3000/). Docker pulls [`ghcr.io/yang05051/tempo:latest`](https://github.com/yang05051/tempo/pkgs/container/tempo) for Linux ARM64 (including Apple Silicon) or AMD64 (Intel and AMD x64). The image includes Node.js, Python, yt-dlp and FFmpeg.
+Once the download finishes, enter the directory and start Tempo.
 
-To build from a source checkout, run `docker compose up -d --build --wait` in the repository root. Its [compose.yaml](compose.yaml) builds `tempo:local`.
+```sh
+cd tempo && docker compose up -d --wait
+```
 
-Compose publishes the app only on this computer. To use another port, copy [`.env.example`](.env.example) to `.env`, set `TEMPO_PORT=3100`, and run `docker compose up -d --wait`. Open [port 3100](http://127.0.0.1:3100/) instead.
+Then access Tempo via [http://127.0.0.1:3000](http://127.0.0.1:3000/). 
 
-Run `docker compose stop` to stop Tempo and `docker compose up -d --wait` to start it again. A named volume keeps chats and audio across container replacements. See the [Docker guide](docs/docker.md) for updates, backups, migration and troubleshooting.
+Docker pulls [`ghcr.io/yang05051/tempo:latest`](https://github.com/yang05051/tempo/pkgs/container/tempo) for Linux ARM64 (including Apple Silicon) or AMD64 (Intel and AMD x64). The image includes Node.js, Python, yt-dlp and FFmpeg.
+
+See the [Docker guide](docs/docker.md) to build from source, change the port, stop or restart Tempo, update the image, back up or migrate data, and troubleshoot problems.
 
 ## Run without Docker
 
@@ -29,7 +131,7 @@ npm run build
 npm start
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). After editing the frontend, run `npm run build` and refresh. Restart Node after server changes.
+Then access tempo via [http://127.0.0.1:3000](http://127.0.0.1:3000). After editing the frontend, run `npm run build` and refresh. Restart Node after server changes.
 
 On macOS, after setup you can also double-click **Start Tempo.command** in Finder. Leave the Terminal window open and press Control-C to stop the server.
 
@@ -125,3 +227,16 @@ The live test used [“Carefree” by Kevin MacLeod](https://remote.incompetech.
 ## License
 
 Tempo is licensed under the [MIT License](LICENSE). Third-party dependencies and media retain their own licenses.
+
+## Open-source credits
+
+Thanks to the maintainers and contributors of the projects that make Tempo possible.
+
+| Area | Projects |
+| --- | --- |
+| Interface | [React and React DOM](https://react.dev/), [Material UI](https://mui.com/material-ui/) and [Emotion](https://emotion.sh/) |
+| Icons and type | [Lucide](https://lucide.dev/) and [DM Sans](https://github.com/googlefonts/dm-fonts) via [Fontsource](https://fontsource.org/fonts/dm-sans) |
+| Server and storage | [Node.js](https://nodejs.org/) and [SQLite](https://sqlite.org/) |
+| Video search and audio extraction | [Python](https://www.python.org/), [yt-dlp](https://github.com/yt-dlp/yt-dlp) and [yt-dlp EJS](https://github.com/yt-dlp/ejs) |
+| MP3 encoding and tagging | [FFmpeg](https://ffmpeg.org/), [LAME](https://lame.sourceforge.io/) and [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) |
+| Build and deployment | [Vite](https://vite.dev/), [npm CLI](https://github.com/npm/cli) and [Docker Compose](https://github.com/docker/compose) |
