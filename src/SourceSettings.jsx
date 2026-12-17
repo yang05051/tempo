@@ -3,6 +3,7 @@ import { Button } from '@mui/material';
 import { ArrowDown, ArrowUp, GripVertical, RotateCcw } from 'lucide-react';
 import { normalizePriorities, sourceWeight } from '../shared/metadata';
 import { Icon } from './common';
+import { demo, sources } from './tempoClient';
 
 const storageKey = 'tempo.sourcePriorities';
 
@@ -48,7 +49,7 @@ function SourceOrder({ group, title, order, update, configured }) {
           onDragEnd={finish}>
           <GripVertical size={16}/>
           <span className="provider-name">{source}
-            {optional && !configured?.includes(source) && <small>{configured ? 'Key required' : 'Optional'}</small>}
+            {optional && !configured?.includes(source) && <small>{demo?.optionalSource || (configured ? 'Key required' : 'Optional')}</small>}
           </span>
           <span className="weight" title="Source weight">{sourceWeight(order, source)}</span>
           {[-1, 1].map(step => <Icon key={step} size="small" disabled={!order[i + step]}
@@ -66,7 +67,7 @@ export function SourceSettings({ priorities, change }) {
   const [configured, setConfigured] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/sources', { signal: controller.signal }).then(r => r.json())
+    sources(controller.signal)
       .then(sources => { if (Array.isArray(sources)) setConfigured(sources); }).catch(() => {});
     return () => controller.abort();
   }, []);
@@ -83,6 +84,6 @@ export function SourceSettings({ priorities, change }) {
     {['metadata', 'artwork'].map(group => <SourceOrder key={group} group={group}
       title={group === 'metadata' ? 'Song and release tags' : 'Cover art'}
       order={priorities[group]} configured={configured} update={order => save({ ...priorities, [group]: order })}/>)}
-    <p className="muted">Each source gets one vote per field. YouTube helps identify the song. Optional catalogs need server credentials.</p>
+    <p className="muted">{demo?.sourceNote || 'Each source gets one vote per field. YouTube helps identify the song. Optional catalogs need server credentials.'}</p>
   </div>;
 }

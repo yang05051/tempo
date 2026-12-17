@@ -1,0 +1,28 @@
+.demo-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--tint);
+  color: var(--secondary);
+  font-size: 13px;
+}
+.demo-banner b, .demo-banner a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-weight: 680;
+}
+.demo-banner a { text-decoration: none; }
+.demo-banner a:hover { text-decoration: underline; }
+.demo-reset { padding-top: 14px; border-top: 1px solid var(--border); }
+.bubble .suggestions { grid-template-columns: 1fr; gap: 8px; margin-top: 14px; }
+.bubble .suggestions .example { padding: 9px; }
+.bubble .suggestions .cover { width: 40px; height: 40px; }
+@media (max-width: 550px) {
+  .demo-banner { justify-content: space-between; padding: 9px 16px; font-size: 12px; }
+  .demo-banner span { display: none; }
+}

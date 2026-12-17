@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import * as media from './media.js';
 import * as catalog from './metadata.js';
 import { checkpoints, keepsAudio } from '../shared/checkpoints.js';
-import { normalizePriorities, parseIdentifier } from '../shared/metadata.js';
+import { normalizePriorities, parseIdentifier, rates } from '../shared/metadata.js';
 import { videoDetails } from '../shared/songDetails.js';
 import { textKey } from '../shared/songText.js';
 import { RequestError, field, resolveSelection } from './selection.js';
@@ -14,7 +14,6 @@ import { RequestError, field, resolveSelection } from './selection.js';
 export { RequestError };
 
 const DAY = 86_400_000;
-const rates = [96, 128, 160, 192, 224, 256, 320];
 
 function requireState(valid) {
   if (!valid) throw new RequestError('This step has changed. Refresh the chat and try again.', 409);

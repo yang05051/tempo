@@ -10,6 +10,9 @@
   "scripts": {
     "setup:media": "node scripts/setup-media.mjs",
     "build": "vite build",
+    "build:demo": "vite build --config demo/vite.config.js",
+    "preview:demo": "vite preview --config demo/vite.config.js",
+    "test:demo": "node --test demo/test/*.test.js",
     "start": "node server/index.js",
     "test": "node --test test/*.test.js"
   },

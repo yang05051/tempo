@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-
-async function request(path, options = {}) {
-  const result = await fetch('/api/chats' + path, options);
-  const data = await result.json();
-  if (!result.ok) throw new Error(data.error);
-  return data;
-}
+import { request } from './tempoClient';
 
 export function running(chat) {
   return ['searching', 'converting', 'tagging'].includes(chat.state) || chat.lookup === 'loading';

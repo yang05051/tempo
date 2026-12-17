@@ -2,7 +2,7 @@
 
 Tempo is a local web app that guides you from a YouTube search to an MP3 with ID3 tags and cover art. The built-in catalogs work without API keys. Soundcharts, Last.fm and Brave Search are optional. Use Tempo for music and artwork you have permission to download and use.
 
-[Run with Docker](#run-with-docker) · [Run without Docker](#run-without-docker) · [Use the chat](#use-the-chat) · [Configuration](#configuration)
+[Interactive demo](demo/README.md) · [Run with Docker](#run-with-docker) · [Run without Docker](#run-without-docker) · [Use the chat](#use-the-chat) · [Configuration](#configuration)
 
 ## Features
 

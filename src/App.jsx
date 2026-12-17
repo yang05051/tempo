@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { Button, ButtonBase, Drawer, Menu, MenuItem, Snackbar, Switch, TextField, ThemeProvider, createTheme, useMediaQuery } from '@mui/material';
 import { AudioLines, Check, CircleHelp, Download, Ellipsis, FolderDown, History, Menu as MenuIcon, MessageCircle, Moon, PanelLeft, Pin, PinOff, Plus, Search, Settings2, Sun, Trash2, X } from 'lucide-react';
 import '@fontsource-variable/dm-sans';
-import { Cover, Icon, Modal, downloadUrl, rates } from './common';
+import { Cover, Icon, Modal, rates } from './common';
+import { demo, downloadProps } from './tempoClient';
 import { Checkpoints } from './Checkpoints';
 import Conversation from './Conversation';
 import useChats, { running } from './useChats';
@@ -120,7 +121,7 @@ function Library({ chats, open, downloads }) {
         <Cover url={c.hasCover && c.selected.thumbnail}/>
         <span className="lines"><b>{c.selected.title}</b><small>{c.selected.artist || c.selected.album || c.bitrate + ' kbps'}</small></span>
       </ButtonBase>
-      <Icon component="a" href={downloadUrl(c)} label={'Download ' + c.selected.title}><Download size={20}/></Icon>
+      <Icon component="a" {...downloadProps(c)} label={'Download ' + c.selected.title}><Download size={20}/></Icon>
     </div>)}
     {!list.length && <p className="empty">No downloads yet</p>}
   </> : <>
@@ -189,12 +190,13 @@ function App() {
           {chat && <ChatActions key={chat.id} {...{ chat, send, busy }} newChat={() => open()}/>}
         </div>
       </header>
-      {offline && <div className="offline" role="status">Can’t reach the server. Reconnecting…</div>}
+      {demo && <demo.Banner/>}
+      {offline && <div className="offline" role="status">{demo?.offline || 'Can’t reach the server. Reconnecting…'}</div>}
       <Conversation key={chat ? chat.id + '/' + chat.revision : 'draft' + draftId} {...{ chat, send, busy, rate, priorities }} newChat={() => open()}/>
     </main>
     {modal && <Modal title={names[modal]} close={() => show('')}>
       {(modal === 'downloads' || modal === 'search') && <Library chats={chats} open={open} downloads={modal === 'downloads'}/>}
-      {modal === 'help' && <Help/>}
+      {modal === 'help' && (demo ? <demo.Help/> : <Help/>)}
       {modal === 'settings' && <>
         <p>Default MP3 bitrate</p>
         <div className="rates">{rates.map(value => <ButtonBase key={value} className={value === rate ? 'chosen' : ''} onClick={() => setDefault(value)}>
@@ -202,6 +204,7 @@ function App() {
         </ButtonBase>)}</div>
         <label className="toggle">Dark mode <Switch checked={dark} onChange={toggle}/></label>
         <SourceSettings priorities={priorities} change={setPriorities}/>
+        {demo && <demo.Reset/>}
       </>}
     </Modal>}
     <Snackbar open={!!error} message={error} autoHideDuration={6000} onClose={() => setError('')}/>

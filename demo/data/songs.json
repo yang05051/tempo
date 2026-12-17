@@ -1,0 +1,32 @@
+[
+  {
+    "id": "neon-run-01",
+    "title": "Neon Run",
+    "artist": "Luma Arcade",
+    "album": "City of Signals",
+    "genre": "Synthwave",
+    "year": "2025",
+    "bpm": 120,
+    "duration": 16
+  },
+  {
+    "id": "glassharbor",
+    "title": "Glass Harbor",
+    "artist": "Finn Vale",
+    "album": "Low Water",
+    "genre": "Ambient",
+    "year": "2024",
+    "bpm": 96,
+    "duration": 20
+  },
+  {
+    "id": "citrus-tape",
+    "title": "Citrus Tape",
+    "artist": "Pico & Moss",
+    "album": "Sunday Stereo",
+    "genre": "Lo-fi",
+    "year": "2026",
+    "bpm": 108,
+    "duration": 18
+  }
+]

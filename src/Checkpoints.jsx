@@ -22,7 +22,7 @@ function consequence(chat, point) {
     return 'The tagged MP3 and its artwork will be removed. Your converted audio will be kept for new tags.';
   }
   if (['converting', 'converted', 'tagging', 'ready'].includes(chat.state)) {
-    return 'All later choices and audio files for this chat will be removed from the server. Any processing will stop.';
+    return 'All later choices and audio files for this chat will be removed. Any processing will stop.';
   }
   if (chat.state === 'searching') return 'This will stop the current search and let you edit the song title.';
   return point === 'search' ? 'This will clear the results and let you edit your search.' : 'Later choices in this chat will be cleared.';

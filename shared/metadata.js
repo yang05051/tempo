@@ -1,3 +1,5 @@
+export const rates = [96, 128, 160, 192, 224, 256, 320];
+
 const defaults = {
   metadata: ['Deezer', 'MusicBrainz', 'iTunes', 'Soundcharts', 'Last.fm', 'YouTube'],
   artwork: ['Deezer', 'Cover Art Archive'],

@@ -5,7 +5,8 @@ import {
 import {
   ArrowUp, Check, CircleCheck, Download, ExternalLink, Music2, Plus,
 } from 'lucide-react';
-import { Cover, Icon, Welcome, downloadUrl, rates } from './common';
+import { Cover, Icon, Suggestions, Welcome, rates } from './common';
+import { audioUrl, demo, downloadProps, videoUrl } from './tempoClient';
 import { RevertButton } from './Checkpoints';
 import { songDetails } from '../shared/songDetails';
 import { parseIdentifier } from '../shared/metadata';
@@ -48,15 +49,17 @@ function Video({ item }) {
   </>;
 }
 
+const videoPrompt = demo?.videoPrompt || 'Which YouTube result would you like?';
+
 function Videos({ chat, send, busy }) {
   return <Reply card>
-    <b>Which YouTube result would you like?</b>
+    <b>{videoPrompt}</b>
     <List items={chat.videos} render={item => <div key={item.id} className="video-choice">
       <ButtonBase className="item" disabled={busy || chat.lookup === 'loading'}
         onClick={() => send('choose', { videoId: item.id })}><Video item={item}/></ButtonBase>
-      <Icon component="a" href={'https://www.youtube.com/watch?v=' + item.id} target="_blank" rel="noreferrer" label="Open on YouTube">
+      {videoUrl && <Icon component="a" href={videoUrl(item)} target="_blank" rel="noreferrer" label="Open on YouTube">
         <ExternalLink size={17}/>
-      </Icon>
+      </Icon>}
     </div>}/>
   </Reply>;
 }
@@ -65,7 +68,7 @@ function Bitrate({ video, change, rate, busy, send }) {
   const [value, setValue] = useState(rate);
   return <Reply card>
     <b>Choose your MP3 bitrate</b>
-    <p className="muted">Larger files can preserve more detail from the source.</p>
+    <p className="muted">{demo?.bitrateNote || 'Larger files can preserve more detail from the source.'}</p>
     <div className="rates">{rates.map(v => <ButtonBase key={v} aria-pressed={v === value} className={v === value ? 'chosen' : ''} onClick={() => setValue(v)}>
       {value === v && <Check size={14}/>}{v} kbps
     </ButtonBase>)}</div>
@@ -124,11 +127,11 @@ function Finished({ chat, newChat }) {
     <b>Your MP3 is ready</b>
     <div className="track"><TrackInfo match={chat.selected} cover={chat.hasCover}/></div>
     {chat.selected.artwork && !chat.hasCover && <small>The cover couldn’t be retrieved. The other tags are included.</small>}
-    <audio controls preload="metadata" src={'/api/chats/' + chat.id + '/audio'} aria-label="Preview MP3"/>
+    <audio controls preload="metadata" src={audioUrl(chat)} aria-label="Preview MP3"/>
     <small>{(chat.size / 1e6).toFixed(1)} MB · {chat.bitrate} kbps · Expires {new Date(chat.expires).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</small>
     <div className="buttons">
       <Button onClick={newChat} startIcon={<Plus size={16}/>}>New chat</Button>
-      <Button component="a" variant="contained" href={downloadUrl(chat)} startIcon={<Download size={18}/>}>Download MP3</Button>
+      <Button component="a" variant="contained" {...downloadProps(chat)} startIcon={<Download size={18}/>}>Download MP3</Button>
     </div>
   </Reply>;
 }
@@ -144,17 +147,17 @@ function Composer({ search, busy, initial = '', placeholder }) {
   return <footer>
     <form className="composer" onSubmit={submit}>
       <Music2 size={22}/>
-      <input ref={input} aria-label="Song title or song and artist" placeholder={placeholder || 'Type a song title…'} autoFocus={!!initial}
+      <input ref={input} aria-label="Song title or song and artist" placeholder={placeholder || demo?.placeholder || 'Type a song title…'} autoFocus={!!initial}
         value={text} onChange={e => setText(e.target.value)} maxLength={300} autoComplete="off"/>
       <IconButton className="send" type="submit" aria-label="Send request" disabled={busy}><ArrowUp size={23} strokeWidth={2.4}/></IconButton>
     </form>
-    <small>Only download music you own or have permission to use.</small>
+    <small>{demo?.footer || 'Only download music you own or have permission to use.'}</small>
   </footer>;
 }
 
 function Details({ chat, send, busy, done, priorities }) {
   const { initial, suggestion } = songDetails(chat);
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useState(demo && !chat.details && suggestion ? suggestion : initial);
   const [direct, setDirect] = useState(!!initial.identifier);
   const [invalid, setInvalid] = useState(false);
   function change(event) {
@@ -185,7 +188,7 @@ function Details({ chat, send, busy, done, priorities }) {
     </Button>
     {suggestion && (values.title !== suggestion.title || values.artist !== suggestion.artist) &&
       <Button size="small" disabled={busy} sx={{ mt: 1, overflowWrap: 'anywhere' }} onClick={() => setValues({ ...values, ...suggestion })}>
-        Use “{suggestion.title}” by {suggestion.artist} from YouTube
+        Use “{suggestion.title}” by {suggestion.artist} {demo ? '' : 'from YouTube'}
       </Button>}
   </footer>;
 }
@@ -217,13 +220,15 @@ export default function Conversation({ chat, send, busy, rate, priorities, newCh
       <div className="messages" role="log" aria-label="Conversation">
         <time>{new Date(chat.created).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}</time>
         <Mine {...controls} point="search">{chat.query}</Mine>
-        {state === 'searching' && <Waiting>Searching YouTube…</Waiting>}
+        {state === 'searching' && <Waiting>{demo?.searching || 'Searching YouTube…'}</Waiting>}
         {state === 'searchError' && <Reply>{chat.error} <Button disabled={busy} onClick={() => search(chat.query)}>Retry</Button></Reply>}
-        {state === 'results' && !chat.videos.length && <Reply>I couldn’t find a video under 30 minutes. Try another title or artist.</Reply>}
+        {state === 'results' && !chat.videos.length && (demo
+          ? <Reply card><b>{demo.noResults}</b><Suggestions {...{ search, busy }}/></Reply>
+          : <Reply>I couldn’t find a video under 30 minutes. Try another title or artist.</Reply>)}
         {retry && <Reply>{chat.error || 'This MP3 has expired. Choose a result to make it again.'}</Reply>}
         {choosing && !!chat.videos.length && <Videos {...controls}/>}
         {selected && <>
-          <Reply>Which YouTube result would you like?</Reply>
+          <Reply>{videoPrompt}</Reply>
           <Mine {...controls} point="video"><div className="chosen-video"><Video item={selected}/></div></Mine>
         </>}
         {state === 'bitrate' && <Bitrate video={selected} change={() => send('revert', { checkpoint: 'video', revision: chat.revision })} {...{ send, busy, rate }}/>}

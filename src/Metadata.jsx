@@ -3,6 +3,7 @@ import { Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle }
 import { Check, ChevronDown, ChevronRight, RotateCcw, Upload, X } from 'lucide-react';
 import { tagFields, validateTag } from '../shared/metadata';
 import { Cover, Icon } from './common';
+import { coverUrl } from './tempoClient';
 
 const categories = {
   recording: 'Recording · 45%', release: 'Album · 25%', position: 'Date and position · 15%',
@@ -199,7 +200,7 @@ function CoverPicker({ chat, index, artwork, upload, change, setReading, edited 
     </div>
     <div className="cover-options">
       {upload && <div className="cover-choice" aria-pressed="true">
-        <Cover url={upload === true ? '/api/chats/' + chat.id + '/cover' : upload}/><span>Uploaded</span>
+        <Cover url={upload === true ? coverUrl(chat) : upload}/><span>Uploaded</span>
       </div>}
       {covers(local)}
       {chat.video?.thumbnail && <ButtonBase className="cover-choice" aria-pressed={!upload && artwork === chat.video.thumbnail}
