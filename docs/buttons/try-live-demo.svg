@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="72" viewBox="0 0 246 72" fill="white">
+  <title>Try Live Demo</title>
+  <defs>
+    <linearGradient id="violet" x2="0" y2="1">
+      <stop stop-color="#8350f8"/>
+      <stop offset="1" stop-color="#5425e5"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="242" height="68" rx="13" fill="url(#violet)"/>
+  <rect x="3" y="3" width="240" height="66" rx="12" fill="none" stroke="white" stroke-opacity=".16"/>
+  <path transform="translate(-3 0)" fill-rule="evenodd" d="M40 16a20 20 0 1 0 0 40 20 20 0 1 0 0-40ZM35 29a1.6 1.6 0 0 1 2.4-1.4l12 7a1.6 1.6 0 0 1 0 2.8l-12 7A1.6 1.6 0 0 1 35 43Z"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="69" y="30" font-size="15">No setup required</text>
+    <text x="68" y="52" font-size="20" font-weight="bold" letter-spacing="-.6" textLength="127" lengthAdjust="spacingAndGlyphs">Try Live Demo</text>
+  </g>
+  <path d="M213 42l12-12m-11 0h11v11" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

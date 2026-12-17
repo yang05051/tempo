@@ -1,8 +1,16 @@
 # <img src="public/tempo.svg" width="40" height="40" align="absmiddle" alt=""> Tempo
 
-Tempo is a local web app that guides you from a YouTube search to an MP3 with ID3 tags and cover art. The built-in catalogs work without API keys. Soundcharts, Last.fm and Brave Search are optional. Use Tempo for music and artwork you have permission to download and use.
+Tempo is a local web app that guides you from a YouTube search to an MP3 with ID3 tags and cover art.
 
-[Interactive demo](demo/README.md) · [Run with Docker](#run-with-docker) · [Run without Docker](#run-without-docker) · [Use the chat](#use-the-chat) · [Configuration](#configuration)
+<p align="center">
+  <a href="https://try.tempo.danielee.dev"><img src="docs/buttons/try-live-demo.svg" alt="Try Live Demo" width="246"></a>
+  <a href="#run-with-docker"><img src="docs/buttons/run-with-docker.svg" alt="Run with Docker" width="246"></a>
+  <a href="#run-without-docker"><img src="docs/buttons/run-without-docker.svg" alt="Run without Docker" width="246"></a>
+</p>
+
+The live demo uses three sample tracks. When you run Tempo locally, the built-in catalogs work without API keys. Soundcharts, Last.fm and Brave Search are optional. Use Tempo for music and artwork you have permission to download and use.
+
+[Demo guide](demo/README.md) · [Use the chat](#use-the-chat) · [Configuration](#configuration)
 
 ## Features
 
